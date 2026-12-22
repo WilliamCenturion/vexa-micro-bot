@@ -3,7 +3,7 @@ from __future__ import annotations
 from core.risk import approve_new_position
 from core.position_state import existing_coin_exposure, signal_key
 from core.state_store import SQLiteStateStore
-from core.persistent_risk import check_persistent_risk
+from core.persistent_risk import check_persistent_risk\nfrom core.reconciliation import reconcile_account_snapshot
 from market_data import fetch_hyperliquid_candles
 from strategy.scanner_original import evaluate_signal
 
@@ -102,4 +102,4 @@ class MicroBotCycle:
                 "reason": "entry_level_not_yet_touched_in_closed_candles",
             })
             self.state_store.mark_signal_processed(key)
-        return {"account": snapshot, "decisions": decisions}
+        return {"account": snapshot, "reconciliation": reconciliation, "decisions": decisions}
