@@ -8,7 +8,7 @@ class Source:
           "take_profit":110}]
 class Account:
     def account_snapshot(self,address):
-        return {"withdrawable_usd":9,"used_margin_usd":0,"positions":[]}
+        return {"withdrawable_usd":9,"used_margin_usd":0,"positions":[],"open_orders":[]}
 def test_cycle_never_submits_and_returns_review_plan(monkeypatch, tmp_path):
     import bot.cycle as module
     import pandas as pd
