@@ -11,6 +11,6 @@ class BotConfig:
     reserve_fraction: float = float(os.getenv("RESERVE_FRACTION", "0.50"))
     target_return_on_margin: float = float(os.getenv("TARGET_RETURN_ON_MARGIN", "0.10"))
     live_trading_enabled: bool = os.getenv("LIVE_TRADING_ENABLED", "false").lower() == "true"
-    testnet: bool = os.getenv("HYPERLIQUID_TESTNET", "true").lower() == "true"
+    testnet: bool = os.getenv("HYPERLIQUID_TESTNET", "false").lower() == "true"
 
 CONFIG = BotConfig()
