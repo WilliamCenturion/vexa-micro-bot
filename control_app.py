@@ -61,19 +61,6 @@ def stop_bot():
     R["stop"].set()
     return True, "Desligamento solicitado; o ciclo atual terminará antes de parar."
 st.set_page_config(page_title="VEXA Micro Bot | Controle", page_icon="⚡", layout="wide")
-password = os.getenv("VEXA_CONTROL_PASSWORD", "")
-if not password:
-    st.error("Painel bloqueado: configure VEXA_CONTROL_PASSWORD nos Secrets da hospedagem.")
-    st.stop()
-if not st.session_state.get("authenticated", False):
-    st.title("VEXA Micro Bot")
-    entered = st.text_input("Senha de acesso", type="password")
-    if st.button("Entrar"):
-        if entered == password:
-            st.session_state["authenticated"] = True
-            st.rerun()
-        else: st.error("Senha incorreta.")
-    st.stop()
 st.title("VEXA Micro Bot")
 st.caption("Painel de controle • Hyperliquid")
 with R["lock"]:
