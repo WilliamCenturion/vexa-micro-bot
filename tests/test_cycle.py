@@ -15,7 +15,7 @@ def test_cycle_never_submits_and_returns_review_plan(monkeypatch):
     monkeypatch.setattr(module,"fetch_hyperliquid_candles",lambda **kwargs: pd.DataFrame(
         [{"timestamp":1900,"open":101,"high":102,"low":100.5,"close":101}],
     ))
-    cfg=SimpleNamespace(target_margin_usd=2,max_concurrent_positions=3,
+    cfg=SimpleNamespace(allowed_symbols=("BTC",),target_margin_usd=2,max_concurrent_positions=3,
         max_total_margin_fraction=.5,reserve_fraction=.5)
     cycle=MicroBotCycle(Source(),Account(),"0xabc",cfg)
     result=cycle.run_once()
