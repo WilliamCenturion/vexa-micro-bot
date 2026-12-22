@@ -1,10 +1,37 @@
-"""Guarded order submission entry point. Never call without risk validation."""
+"""Validated Hyperliquid order preparation and guarded submission."""
+from core.exchange_rules import quantize_order_values
 from exchange.hyperliquid_client import build_exchange
+from exchange.hyperliquid_info import HyperliquidInfo
+from config import CONFIG
+
+
+def prepare_limit_order(*, meta: dict, coin: str, is_buy: bool, size,
+                        limit_price, leverage: float, reduce_only: bool = False) -> dict:
+    if not isinstance(is_buy, bool):
+        raise ValueError("is_buy must be a boolean")
+    normalized = quantize_order_values(
+        meta=meta, coin=coin, size=size, limit_price=limit_price, leverage=leverage
+    )
+    return {
+        "coin": normalized["coin"],
+        "is_buy": is_buy,
+        "size": float(normalized["size"]),
+        "limit_price": float(normalized["limit_price"]),
+        "reduce_only": bool(reduce_only),
+        "leverage": float(leverage),
+    }
+
 
 def submit_limit_order(*, coin: str, is_buy: bool, size: float, limit_price: float,
-                       reduce_only: bool = False):
-    if size <= 0 or limit_price <= 0:
-        raise ValueError("Order size and price must be positive")
-    exchange = build_exchange()  # refuses unless live trading is explicitly enabled
-    return exchange.order(coin, is_buy, size, limit_price,
-                          {"limit": {"tif": "Gtc"}}, reduce_only=reduce_only)
+                       leverage: float, reduce_only: bool = False):
+    """Submit only after runtime metadata validation and explicit live enablement."""
+    metadata = HyperliquidInfo(testnet=CONFIG.testnet).meta()
+    order = prepare_limit_order(
+        meta=metadata, coin=coin, is_buy=is_buy, size=size,
+        limit_price=limit_price, leverage=leverage, reduce_only=reduce_only,
+    )
+    exchange = build_exchange()  # remains disabled unless explicitly enabled in config
+    return exchange.order(
+        order["coin"], order["is_buy"], order["size"], order["limit_price"],
+        {"limit": {"tif": "Gtc"}}, reduce_only=order["reduce_only"],
+    )
