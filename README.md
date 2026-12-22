@@ -11,7 +11,9 @@ Independent Hyperliquid microtrading bot project. The VEXA Scanner and VEXA Pape
 - Entry-touch rule; candles at or before the signal candle are excluded.
 - Conservative resolution when stop and target are both touched in one candle.
 - Dynamic per-order margin sizing from runtime available balance.
-- Portfolio guard for concurrent-position count and aggregate margin cap.
+- Portfolio guard for concurrent-position count, aggregate margin cap and open-order blocking.
+- Hyperliquid metadata-based size/price precision and per-asset leverage validation.
+- SQLite signal idempotency, persistent manual kill switch, daily realized-loss and consecutive-loss guards (closed-trade PnL must be recorded by a trusted execution/reconciliation component).
 - Hyperliquid SDK adapter and a guarded limit-order entry point (not production-ready).
 
 ## Design goals
@@ -22,7 +24,7 @@ Independent Hyperliquid microtrading bot project. The VEXA Scanner and VEXA Pape
 - Gross target-return parameter; report actual net PnL only after fees, funding and slippage are integrated.
 
 ## Live integration status
-Live order submission is disabled by default. The current order wrapper is only a scaffold and must not be enabled for mainnet. Before live execution, implement and test exchange metadata/precision and minimum-notional validation, account/position reconciliation, idempotent order handling, protective stop and take-profit orchestration, partial-fill handling, fee/funding/slippage accounting, persistent state, monitoring and an emergency kill switch. Test on testnet first.
+Live order submission is disabled by default. The current order wrapper is only a scaffold and must not be enabled for mainnet. Before live execution, still implement and test minimum-notional validation, exchange order/position/fill reconciliation, automated recording of closed-trade PnL, protective stop and take-profit orchestration, partial-fill handling, fee/funding/slippage accounting, and production-grade durable storage/monitoring. SQLite persistence only survives restarts when BOT_STATE_DB points to durable storage; ephemeral hosting filesystems are not sufficient. The order path remains disabled unless explicitly enabled, and must not be enabled until the full testnet lifecycle is proven.
 
 Never commit `.env`, private keys or wallet seed phrases. Store credentials only in deployment secrets.
 
