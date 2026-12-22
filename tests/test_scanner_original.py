@@ -22,7 +22,8 @@ def test_short_stop():
     assert r.status=="CLOSED" and r.reason=="STOP"
 
 def test_no_entry_touch_is_pending():
-    r=evaluate_signal(sig(),frame([(1300,100,104,98,102)]))
+    # LONG entry is 100; this candle stays entirely above the entry.
+    r=evaluate_signal(sig(),frame([(1300,102,104,101,102)]))
     assert r.status=="PENDING"
 
 def test_invalid_levels_rejected():
