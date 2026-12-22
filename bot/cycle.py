@@ -28,10 +28,21 @@ class MicroBotCycle:
                 decisions.append({"signal":key,"decision":"SKIP","reason":"coin_already_has_position"})
                 self.seen.add(key)
                 continue
-            candles=fetch_hyperliquid_candles(
-                coin=coin,timeframe=signal["timeframe"],
-                start_ms=int(signal["candle_timestamp"]),limit=500)
-            evaluation=evaluate_signal(signal,candles)
+            try:
+                candles=fetch_hyperliquid_candles(
+                    coin=coin,timeframe=signal["timeframe"],
+                    start_ms=int(signal["candle_timestamp"]),limit=500,
+                    testnet=self.config.testnet)
+                evaluation=evaluate_signal(signal,candles)
+            except Exception as exc:
+                decisions.append({
+                    "signal":key,
+                    "decision":"DATA_ERROR",
+                    "coin":coin,
+                    "timeframe":str(signal.get("timeframe")),
+                    "reason":f"{type(exc).__name__}: {exc}",
+                })
+                continue
             if evaluation.status!="PENDING":
                 decisions.append({"signal":key,"decision":"SKIP","reason":f"entry_{evaluation.status.lower()}:{evaluation.reason}"})
                 self.seen.add(key)
