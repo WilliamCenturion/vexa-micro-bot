@@ -4,6 +4,9 @@ Independent Hyperliquid microtrading bot project. The VEXA Scanner and VEXA Pape
 
 ## Implemented
 - Public Hyperliquid OHLCV candle reader (closed candles only).
+- Read-only account snapshot, open-position and open-order retrieval.
+- Read-only Supabase opportunity ingestion from the Scanner.
+- One-shot and continuous decision loops that emit reviewable order plans without submitting orders.
 - Scanner Original strategy port based on the Paper Lab's stored entry, stop, target, direction and signal-candle timestamp.
 - Entry-touch rule; candles at or before the signal candle are excluded.
 - Conservative resolution when stop and target are both touched in one candle.
@@ -28,6 +31,8 @@ Never commit `.env`, private keys or wallet seed phrases. Store credentials only
 2. Activate the environment.
 3. `pip install -r requirements.txt`
 4. Copy `.env.example` to `.env` and keep credentials local.
-5. Run `pytest`.
+5. Set `SCANNER_SUPABASE_URL` and a read-only `SCANNER_SUPABASE_ANON_KEY` in `.env`.
+6. Run `pytest`.
+7. Run one read-only cycle with `python run_cycle.py`, or monitor continuously with `python run_continuous.py`.
 
 The VEXA Scanner and Paper Lab repositories remain untouched. Strategy details and parity notes are in `docs/PAPER_LAB_PARITY.md`.
