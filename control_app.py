@@ -24,6 +24,7 @@ def get_runtime():
         "worker": None,
         "logs": deque(maxlen=200),
         "status": {"running": False, "started_at": None, "last_cycle": None, "last_error": None},
+        "diagnostics": [],
     }
 
 R = get_runtime()
@@ -88,25 +89,29 @@ def stop_bot():
     return True, "Desligamento solicitado; o ciclo atual terminará antes de parar."
 
 def diagnose_hyperliquid():
+    import requests
     from config import CONFIG
-    from exchange.hyperliquid_info import HyperliquidInfo
     address = os.getenv("HYPERLIQUID_ACCOUNT_ADDRESS", "").strip()
     if not address:
-        return ["Endereço público da conta não configurado."]
-    client = HyperliquidInfo(testnet=CONFIG.testnet)
-    results = [f"Ambiente: {'TESTNET' if CONFIG.testnet else 'MAINNET'}", f"Endpoint: {client.url}"]
-    for label, call in [
-        ("Estado da conta (clearinghouseState)", lambda: client.account_state(address)),
-        ("Ordens abertas (openOrders)", lambda: client.open_orders(address)),
-    ]:
+        return ["FALHOU: endereço público da conta não configurado."]
+    endpoint = "https://api.hyperliquid-testnet.xyz/info" if CONFIG.testnet else "https://api.hyperliquid.xyz/info"
+    results = [f"Ambiente: {'TESTNET' if CONFIG.testnet else 'MAINNET'}"]
+    checks = [
+        ("Estado da conta", {"type": "clearinghouseState", "user": address}),
+        ("Ordens abertas", {"type": "openOrders", "user": address}),
+    ]
+    for label, payload in checks:
         try:
-            data = call()
-            if label.startswith("Estado"):
-                results.append(f"{label}: OK — {len(data.get('assetPositions', []))} posições/itens retornados.")
+            response = requests.post(endpoint, json=payload, timeout=10)
+            if not response.ok:
+                detail = response.text[:250].replace("\\n", " ")
+                results.append(f"{label}: HTTP {response.status_code} — {detail}")
             else:
-                results.append(f"{label}: OK — {len(data)} ordens abertas.")
+                data = response.json()
+                count = len(data.get("assetPositions", [])) if label == "Estado da conta" else len(data)
+                results.append(f"{label}: OK — {count} registro(s).")
         except Exception as exc:
-            results.append(f"{label}: FALHOU — {type(exc).__name__}: {exc}")
+            results.append(f"{label}: {type(exc).__name__} — {exc}")
     return results
 
 st.set_page_config(page_title="VEXA Micro Bot | Controle", page_icon="⚡", layout="wide")
@@ -138,7 +143,13 @@ def control_view():
     if st.button("TESTAR CONEXÃO HYPERLIQUID", use_container_width=True):
         with st.spinner("Testando as consultas de leitura..."):
             checks = diagnose_hyperliquid()
-        for check in checks:
+        with R["lock"]:
+            R["diagnostics"] = checks
+    with R["lock"]:
+        diagnostic_results = list(R["diagnostics"])
+    if diagnostic_results:
+        st.subheader("Resultado do teste de conexão")
+        for check in diagnostic_results:
             st.write(check)
     st.subheader("Estado operacional")
     st.write("Iniciado em: " + (started_at or "—"))
