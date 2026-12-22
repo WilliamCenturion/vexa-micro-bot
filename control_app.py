@@ -87,6 +87,28 @@ def stop_bot():
     R["stop"].set()
     return True, "Desligamento solicitado; o ciclo atual terminará antes de parar."
 
+def diagnose_hyperliquid():
+    from config import CONFIG
+    from exchange.hyperliquid_info import HyperliquidInfo
+    address = os.getenv("HYPERLIQUID_ACCOUNT_ADDRESS", "").strip()
+    if not address:
+        return ["Endereço público da conta não configurado."]
+    client = HyperliquidInfo(testnet=CONFIG.testnet)
+    results = [f"Ambiente: {'TESTNET' if CONFIG.testnet else 'MAINNET'}", f"Endpoint: {client.url}"]
+    for label, call in [
+        ("Estado da conta (clearinghouseState)", lambda: client.account_state(address)),
+        ("Ordens abertas (openOrders)", lambda: client.open_orders(address)),
+    ]:
+        try:
+            data = call()
+            if label.startswith("Estado"):
+                results.append(f"{label}: OK — {len(data.get('assetPositions', []))} posições/itens retornados.")
+            else:
+                results.append(f"{label}: OK — {len(data)} ordens abertas.")
+        except Exception as exc:
+            results.append(f"{label}: FALHOU — {type(exc).__name__}: {exc}")
+    return results
+
 st.set_page_config(page_title="VEXA Micro Bot | Controle", page_icon="⚡", layout="wide")
 st.title("VEXA Micro Bot")
 st.caption("Painel de controle • Hyperliquid")
@@ -113,6 +135,11 @@ def control_view():
             ok, msg = stop_bot()
             st.info(msg)
     st.warning("Esta versão monitora sinais e gera decisões. NÃO abre, fecha nem modifica posições na Hyperliquid.")
+    if st.button("TESTAR CONEXÃO HYPERLIQUID", use_container_width=True):
+        with st.spinner("Testando as consultas de leitura..."):
+            checks = diagnose_hyperliquid()
+        for check in checks:
+            st.write(check)
     st.subheader("Estado operacional")
     st.write("Iniciado em: " + (started_at or "—"))
     st.write("Último ciclo: " + (last_cycle or "—"))
