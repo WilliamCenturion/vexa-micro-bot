@@ -30,3 +30,20 @@ def test_rejects_invalid_side():
             meta=META, coin="BTC", is_buy="buy", size="0.01",
             limit_price="65000", leverage=10,
         )
+
+
+
+def test_rejects_order_below_configured_minimum_notional():
+    with pytest.raises(ValueError, match="below configured safety floor"):
+        prepare_limit_order(
+            meta=META, coin="BTC", is_buy=True, size="0.0001",
+            limit_price="65000", leverage=10, min_notional_usd=10,
+        )
+
+
+def test_accepts_order_at_or_above_configured_minimum_notional():
+    order = prepare_limit_order(
+        meta=META, coin="BTC", is_buy=True, size="0.0002",
+        limit_price="65000", leverage=10, min_notional_usd=10,
+    )
+    assert order["notional_usd"] == 13.0
