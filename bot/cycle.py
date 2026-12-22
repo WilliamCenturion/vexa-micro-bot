@@ -24,6 +24,11 @@ class MicroBotCycle:
             if is_duplicate_signal(signal,self.seen):
                 continue
             coin=str(signal["symbol"]).strip()
+            allowed = {str(x).upper() for x in getattr(self.config, "allowed_symbols", ("VVV", "ENA", "KPEPE", "INIT"))}
+            if coin.upper() not in allowed:
+                decisions.append({"signal":key,"decision":"SKIP","coin":coin,"reason":"symbol_not_in_paper_lab_allowlist"})
+                self.seen.add(key)
+                continue
             if coin.upper() in exposed:
                 decisions.append({"signal":key,"decision":"SKIP","reason":"coin_already_has_position"})
                 self.seen.add(key)
