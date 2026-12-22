@@ -1,5 +1,7 @@
+hyperliquid-python-sdk>=0.16.0
+eth-account>=0.13.0
+python-dotenv>=1.0,<2
 pydantic>=2.8,<3
 pandas>=2.2,<3
 numpy>=2.0,<3
-python-dotenv>=1.0,<2
 pytest>=8,<10
