@@ -23,8 +23,8 @@ class MicroBotCycle:
             key=signal_key(signal)
             if is_duplicate_signal(signal,self.seen):
                 continue
-            coin=str(signal["symbol"]).upper()
-            if coin in exposed:
+            coin=str(signal["symbol"]).strip()
+            if coin.upper() in exposed:
                 decisions.append({"signal":key,"decision":"SKIP","reason":"coin_already_has_position"})
                 self.seen.add(key)
                 continue
