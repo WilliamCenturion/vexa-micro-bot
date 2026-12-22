@@ -13,5 +13,5 @@ def test_blocks_when_portfolio_cap_is_used():
     assert not d.allowed and d.reason=="portfolio_margin_cap"
 
 def test_reduces_margin_to_remaining_cap():
-    d=approve_new_position(available_balance_usd=9,open_margin_usd=3,open_positions=1)
+    d=approve_new_position(available_balance_usd=9,open_margin_usd=6,open_positions=1)
     assert d.allowed and d.allocation.margin_usd==1.5
