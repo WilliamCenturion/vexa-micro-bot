@@ -11,6 +11,8 @@ jobs:
         with:
           python-version: "3.11"
       - run: pip install -r requirements.txt
+      - name: Compile control panel
+        run: python -m py_compile control_app.py
       - name: Run tests
         run: pytest -q
         env:
