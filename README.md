@@ -36,3 +36,24 @@ Never commit `.env`, private keys or wallet seed phrases. Store credentials only
 7. Run one read-only cycle with `python run_cycle.py`, or monitor continuously with `python run_continuous.py`.
 
 The VEXA Scanner and Paper Lab repositories remain untouched. Strategy details and parity notes are in `docs/PAPER_LAB_PARITY.md`.
+
+## Control panel (read-only)
+
+The Streamlit control panel entry point is `control_app.py`. To run locally:
+
+```bash
+streamlit run control_app.py
+```
+
+For hosting, create a Streamlit Community Cloud app connected to this repository, set the main file to `control_app.py`, and add the following values under the app Secrets. Do not commit secrets to Git:
+
+```toml
+VEXA_CONTROL_PASSWORD = "use-a-long-unique-password"
+HYPERLIQUID_ACCOUNT_ADDRESS = "0x...your-public-account-address..."
+HYPERLIQUID_TESTNET = "true"
+SCANNER_SUPABASE_URL = "https://...supabase.co"
+SCANNER_SUPABASE_ANON_KEY = "your-read-only-anon-key"
+POLL_SECONDS = "30"
+```
+
+The password protects the control page. Keep Hyperliquid on testnet. The current panel starts and stops only the read-only signal monitor; it does not submit, cancel, or close exchange orders. The hosting process must remain active for monitoring to continue. Confirm the hosting plan's sleep and uptime behavior before relying on it.
