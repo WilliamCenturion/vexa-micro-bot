@@ -6,6 +6,12 @@ from datetime import datetime, timezone
 import streamlit as st
 from dotenv import load_dotenv
 load_dotenv()
+try:
+    for key, value in st.secrets.items():
+        if isinstance(value, (str, int, float, bool)):
+            os.environ.setdefault(key, str(value))
+except Exception:
+    pass
 POLL_SECONDS = max(10, int(os.getenv("POLL_SECONDS", "30")))
 _lock = threading.Lock()
 _stop = threading.Event()
@@ -58,6 +64,20 @@ def stop_bot():
     _stop.set()
     return True, "Desligamento solicitado; o ciclo atual terminará antes de parar."
 st.set_page_config(page_title="VEXA Micro Bot | Controle", page_icon="⚡", layout="wide")
+password = os.getenv("VEXA_CONTROL_PASSWORD", "")
+if not password:
+    st.error("Painel bloqueado: configure VEXA_CONTROL_PASSWORD nos Secrets da hospedagem.")
+    st.stop()
+if not st.session_state.get("authenticated", False):
+    st.title("VEXA Micro Bot")
+    entered = st.text_input("Senha de acesso", type="password")
+    if st.button("Entrar"):
+        if entered == password:
+            st.session_state["authenticated"] = True
+            st.rerun()
+        else:
+            st.error("Senha incorreta.")
+    st.stop()
 st.title("VEXA Micro Bot")
 st.caption("Painel de controle • Hyperliquid")
 with _lock:
@@ -81,4 +101,4 @@ if last_error: st.error(last_error)
 st.subheader("Log recente")
 st.code("\\n".join(logs) if logs else "Aguardando iniciar o monitoramento...", language="text")
 st.caption("O monitoramento roda enquanto o processo Streamlit estiver ativo. Reiniciar ou suspender a hospedagem interrompe o monitoramento.")
-if running: time.sleep(2); st.rerun()
+
