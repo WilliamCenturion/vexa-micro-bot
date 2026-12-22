@@ -40,10 +40,10 @@ def test_cycle_does_not_process_same_signal_twice(monkeypatch):
     assert second["decisions"] == []
 
 
-def test_cycle_blocks_when_persistent_kill_switch_is_enabled(monkeypatch):
+def test_cycle_blocks_when_persistent_kill_switch_is_enabled(monkeypatch, tmp_path):
     import bot.cycle as module
     from core.state_store import SQLiteStateStore
-    store = SQLiteStateStore(":memory:")
+    store = SQLiteStateStore(str(tmp_path / "cycle-state.sqlite3"))
     store.set_kill_switch(True)
     cfg = SimpleNamespace(
         allowed_symbols=("BTC",), testnet=False, target_margin_usd=2,
