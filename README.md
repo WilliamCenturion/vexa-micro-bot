@@ -1,17 +1,27 @@
 # VEXA Micro Bot
 
-Independent Hyperliquid microtrading bot project. The VEXA Scanner and Paper Lab are not modified.
+Independent Hyperliquid microtrading bot project. The VEXA Scanner and VEXA Paper Lab are not modified.
+
+## Implemented
+- Public Hyperliquid OHLCV candle reader (closed candles only).
+- Scanner Original strategy port based on the Paper Lab's stored entry, stop, target, direction and signal-candle timestamp.
+- Entry-touch rule; candles at or before the signal candle are excluded.
+- Conservative resolution when stop and target are both touched in one candle.
+- Dynamic per-order margin sizing from runtime available balance.
+- Portfolio guard for concurrent-position count and aggregate margin cap.
+- Hyperliquid SDK adapter and a guarded limit-order entry point (not production-ready).
 
 ## Design goals
-- Continuously monitor markets and strategy opportunities.
-- Support LONG and SHORT signals and multiple positions subject to portfolio limits.
-- Use runtime account balance; never hardcode the user's current balance.
-- Use an indicative target margin around USD 2 per order, dynamically reduced when free collateral or risk limits require it.
-- Target a gross return on margin as a strategy parameter; report net PnL after fees, funding and slippage.
-- Include dynamic exits, protective stops, duplicate-order prevention and portfolio-level risk controls.
+- Continuous monitoring of markets and strategy opportunities.
+- LONG and SHORT, with multiple simultaneous positions when portfolio limits allow.
+- Runtime account balance; never hardcode the user's current balance.
+- Indicative target margin around USD 2 per order, dynamically reduced when free collateral or risk limits require it.
+- Gross target-return parameter; report actual net PnL only after fees, funding and slippage are integrated.
 
 ## Live integration status
-The Hyperliquid SDK adapter and guarded order entry point are scaffolded. Live order submission is disabled by default. Validate on testnet, including account reconciliation, sizing, precision, protective orders and emergency shutdown, before considering mainnet. Never commit `.env`, private keys or wallet seed phrases.
+Live order submission is disabled by default. The current order wrapper is only a scaffold and must not be enabled for mainnet. Before live execution, implement and test exchange metadata/precision and minimum-notional validation, account/position reconciliation, idempotent order handling, protective stop and take-profit orchestration, partial-fill handling, fee/funding/slippage accounting, persistent state, monitoring and an emergency kill switch. Test on testnet first.
+
+Never commit `.env`, private keys or wallet seed phrases. Store credentials only in deployment secrets.
 
 ## Setup
 1. `python -m venv .venv`
@@ -20,4 +30,4 @@ The Hyperliquid SDK adapter and guarded order entry point are scaffolded. Live o
 4. Copy `.env.example` to `.env` and keep credentials local.
 5. Run `pytest`.
 
-This is not yet a complete autonomous trading system. Market scanner, strategy parity with Paper Lab, account reconciliation, dynamic exit orchestration and end-to-end tests remain to be implemented.
+The VEXA Scanner and Paper Lab repositories remain untouched. Strategy details and parity notes are in `docs/PAPER_LAB_PARITY.md`.
